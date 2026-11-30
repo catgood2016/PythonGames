@@ -41,6 +41,8 @@ move_snake_y = 0
 
 is_running = True
 
+snake_body = [(snake_x, snake_y)]
+snake_length = 4
 
 
 while is_running:
@@ -76,8 +78,13 @@ while is_running:
 
     screen.fill((40, 40, 40))  
     if not dead:
-        snake_x += move_snake_x
-        snake_y += move_snake_y
+        if move_snake_x != 0 or move_snake_y != 0:
+            snake_x += move_snake_x
+            snake_y += move_snake_y
+            snake_body.append((snake_x, snake_y))
+            if len (snake_body) > snake_length:
+                snake_body.pop(0)
+                
  
     snake_rect = pygame.Rect(snake_x, snake_y, snake_size, snake_size)
     apple_rect = pygame.Rect(apple_x, apple_y, apple_size, apple_size)
@@ -90,8 +97,8 @@ while is_running:
     if snake_rect.left < 0 or snake_rect.right > screen_x or snake_rect.top < 0 or snake_rect.bottom > screen_y:
         score = 0
         dead = True
-
-    pygame.draw.rect(screen, (5, 255, 5), snake_rect)
+    for x , y in snake_body:
+        pygame.draw.rect(screen, (5, 255, 5), pygame.Rect(x, y, snake_size, snake_size))
     pygame.draw.rect(screen, (255, 5, 5), apple_rect)
 
     text("Score: " + str(score), text_font, (255, 255, 255), 1, 1)
