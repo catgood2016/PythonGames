@@ -12,12 +12,10 @@ screen_y = 510
 snake_size = cell_size
 apple_size = cell_size
 
-apple_x = random.randrange(0, screen_x, cell_size)
-apple_y = random.randrange(0, screen_y, cell_size)
+
 
 snake_x = random.randrange(0, screen_x, cell_size)
 snake_y = random.randrange(0, screen_y, cell_size)
-
 
 score = 0
 dead = False
@@ -42,10 +40,18 @@ move_snake_y = 0
 is_running = True
 
 snake_body = [(snake_x, snake_y)]
-snake_length = 4
-
+snake_length = 1
+def spawn_apple():
+    while True:
+        x = random.randrange(0, screen_x, cell_size)
+        y = random.randrange(0, screen_y, cell_size)
+        if (x, y) not in snake_body:
+            return x, y
+apple_x, apple_y = spawn_apple()
 
 while is_running:
+    oldmove_x = move_snake_x
+    oldmove_y = move_snake_y
 
 
     for event in pygame.event.get():
@@ -57,19 +63,19 @@ while is_running:
             
         if event.type == pygame.KEYDOWN:
             if not dead:
-                if event.key == pygame.K_d:
+                if event.key == pygame.K_d and oldmove_x != -cell_size:
                     move_snake_x = cell_size
                     move_snake_y = 0  
 
-                if event.key == pygame.K_a:
+                if event.key == pygame.K_a and oldmove_x != cell_size:
                     move_snake_x = -cell_size
                     move_snake_y = 0  
 
-                if event.key == pygame.K_w:
+                if event.key == pygame.K_w and oldmove_y != cell_size:
                     move_snake_x = 0   
                     move_snake_y = -cell_size
 
-                if event.key == pygame.K_s:
+                if event.key == pygame.K_s and oldmove_y != -cell_size:
                     move_snake_x = 0   
                     move_snake_y = cell_size
                 
@@ -84,18 +90,19 @@ while is_running:
             snake_body.append((snake_x, snake_y))
             if len (snake_body) > snake_length:
                 snake_body.pop(0)
+            if (snake_x, snake_y) in snake_body [: - 1]:
+                dead = True 
                 
  
     snake_rect = pygame.Rect(snake_x, snake_y, snake_size, snake_size)
     apple_rect = pygame.Rect(apple_x, apple_y, apple_size, apple_size)
     if not dead:
         if  snake_rect.colliderect(apple_rect):
-            apple_x = random.randrange(0, screen_x, cell_size)
-            apple_y = random.randrange(0, screen_y, cell_size)
+            apple_x, apple_y = spawn_apple()
             score += 1
+            snake_length += 1
 
     if snake_rect.left < 0 or snake_rect.right > screen_x or snake_rect.top < 0 or snake_rect.bottom > screen_y:
-        score = 0
         dead = True
     for x , y in snake_body:
         pygame.draw.rect(screen, (5, 255, 5), pygame.Rect(x, y, snake_size, snake_size))
@@ -104,7 +111,6 @@ while is_running:
     text("Score: " + str(score), text_font, (255, 255, 255), 1, 1)
     if dead == True:
         text("Game Over" , text_font, (255, 5, 5), 220, 220)
-
     pygame.display.flip()
     clock.tick(fps)
 
